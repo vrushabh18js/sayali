@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
+import { UserRole } from "@/data/mockData";
 
 interface AuthContextType {
   isLoggedIn: boolean;
   teacherName: string;
   collegeId: string;
-  login: (id: string, name: string) => void;
+  role: UserRole;
+  login: (id: string, name: string, role: UserRole) => void;
   logout: () => void;
 }
 
@@ -14,10 +16,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [teacherName, setTeacherName] = useState("");
   const [collegeId, setCollegeId] = useState("");
+  const [role, setRole] = useState<UserRole>("teacher");
 
-  const login = (id: string, name: string) => {
+  const login = (id: string, name: string, nextRole: UserRole) => {
     setCollegeId(id);
     setTeacherName(name);
+    setRole(nextRole);
     setIsLoggedIn(true);
   };
 
@@ -25,10 +29,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoggedIn(false);
     setTeacherName("");
     setCollegeId("");
+    setRole("teacher");
   };
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, teacherName, collegeId, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, teacherName, collegeId, role, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
