@@ -21,7 +21,7 @@ const RoomDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { teacherName } = useAuth();
-  const { addBooking } = useBooking();
+  const { addBooking, hasConflict } = useBooking();
   const room = rooms.find((r) => r.id === id);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState("");
@@ -46,17 +46,29 @@ const RoomDetails = () => {
   };
 
   const confirmBooking = () => {
-    const today = new Date();
-    addBooking({
+    const bookingDate = new Date().toISOString().slice(0, 10);
+    if (hasConflict(room.id, bookingDate, selectedSlot)) {
+      window.alert("Slot already booked. Please select another time.");
+      return;
+    }
+
+    const response = addBooking({
       id: `b-${Date.now()}`,
       roomId: room.id,
       roomNumber: room.number,
       floor: room.floor,
-      date: today.toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+      building: room.building,
+      date: bookingDate,
       timeSlot: selectedSlot,
       bookedBy: teacherName,
+      bookedByRole: "teacher",
       purpose: purpose || "Lecture",
     });
+    if (!response.ok) {
+      window.alert(response.message);
+      return;
+    }
+
     setBookingOpen(false);
     setPurpose("");
     navigate("/booking-confirmation");
@@ -90,8 +102,8 @@ const RoomDetails = () => {
             {[
               { icon: Layers, label: "Floor", value: room.floor },
               { icon: Users, label: "Capacity", value: `${room.capacity} seats` },
-              { icon: MapPin, label: "Department", value: room.department },
-              { icon: Monitor, label: "Amenities", value: room.amenities.length },
+              { icon: MapPin, label: "Building", value: `${room.building}, Floor ${room.floor}` },
+              { icon: Monitor, label: "Type", value: room.type },
             ].map((item) => (
               <div key={item.label} className="rounded-xl bg-secondary/50 p-4">
                 <item.icon className="h-5 w-5 text-muted-foreground" />

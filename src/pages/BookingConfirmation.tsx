@@ -2,7 +2,7 @@ import { useBooking } from "@/context/BookingContext";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ArrowLeft, CalendarDays, Clock, DoorOpen, Layers, User } from "lucide-react";
+import { CheckCircle2, ArrowLeft, CalendarDays, Clock, DoorOpen, Layers, User, Building2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 const BookingConfirmation = () => {
@@ -48,6 +48,7 @@ const BookingConfirmation = () => {
             {[
               { icon: DoorOpen, label: "Room", value: lastBooking.roomNumber },
               { icon: Layers, label: "Floor", value: lastBooking.floor },
+              { icon: Building2, label: "Building", value: lastBooking.building },
               { icon: CalendarDays, label: "Date", value: lastBooking.date },
               { icon: Clock, label: "Time Slot", value: lastBooking.timeSlot },
               { icon: User, label: "Booked By", value: lastBooking.bookedBy },
